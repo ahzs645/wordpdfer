@@ -122,7 +122,7 @@ async function readDocument(
           defaultText: typeof a.fieldValue === "string" ? a.fieldValue : undefined,
         });
       } else if (a.fieldType === "Btn") {
-        const exportValue = typeof a.exportValue === "string" ? a.exportValue : "On";
+        const exportValue = buttonOnValue(a);
         widgets.push({
           ...common,
           kind: a.radioButton ? "radio" : "checkbox",
@@ -156,6 +156,19 @@ function viewportRect(viewport: PageViewport, pdfRect: number[]): Rect {
   const x = Math.min(a, c);
   const y = Math.min(b, d);
   return { x, y, w: Math.abs(c - a), h: Math.abs(d - b) };
+}
+
+/**
+ * The value a checkbox or radio button stands for when it is on. pdf.js reports a
+ * checkbox's as `exportValue` and a radio button's as `buttonValue`.
+ */
+export function buttonOnValue(annotation: {
+  radioButton?: boolean;
+  exportValue?: unknown;
+  buttonValue?: unknown;
+}): string {
+  const value = annotation.radioButton ? annotation.buttonValue : annotation.exportValue;
+  return typeof value === "string" ? value : "On";
 }
 
 function alignFrom(t: number | null | undefined): "left" | "center" | "right" {
