@@ -59,7 +59,10 @@ export interface PdfFormListing {
     kind: PdfFormFieldKind | 'button' | 'signature';
     readOnly: boolean;
     required: boolean;
-    /** Where it is shown, page by page; empty for a field that is on no page. */
+    /**
+     * Where it is shown; empty for a field that is on no page. In the order the field lists its controls, which other
+     * tools count them by and which need not be the order on the page.
+     */
     places: PdfFormPlace[];
 }
 /** One control of a listed field, as the PDF itself places it. */

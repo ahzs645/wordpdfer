@@ -1,4 +1,4 @@
-import { PDFDocument } from "pdf-lib";
+import { PDFArray, PDFDocument, PDFName } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { readWidgets } from "./pdf";
 
@@ -29,6 +29,21 @@ describe("readWidgets", () => {
       { id: "0:1", name: "code", kind: "text", rect: { x: 10, y: 58, w: 40, h: 12 }, multiline: false, maxLen: 4, readOnly: true, align: "left" },
       { id: "0:2", name: "agreed", kind: "checkbox", exportValue: "Yes", defaultChecked: true },
       { id: "0:3", name: "side", kind: "dropdown", options: ["Left", "Right"], defaultText: "Right" },
+    ]);
+  });
+
+  it("counts a field's widgets as the field does when the page lists them the other way round", async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([200, 100]);
+    const size = source.getForm().createRadioGroup("size");
+    ["Small", "Large"].forEach((option, i) => size.addOptionToPage(option, page, { x: 10 + i * 30, y: 10, width: 12, height: 12 }));
+    const annotations = page.node.lookup(PDFName.of("Annots"), PDFArray);
+    page.node.set(PDFName.of("Annots"), source.context.obj(annotations.asArray().reverse()));
+
+    const widgets = readWidgets(await source.save());
+    expect(widgets.map((widget) => [widget.id, widget.exportValue, widget.fieldIndex])).toEqual([
+      ["0:0", "Large", 1],
+      ["0:1", "Small", 0],
     ]);
   });
 });

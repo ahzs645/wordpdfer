@@ -100,7 +100,11 @@ async function drawPages(
 
 /** Every form control the PDF shows, page by page. Push buttons and signature fields carry no fillable value. */
 export function readWidgets(pdf: Uint8Array): FieldWidget[] {
-  return readPdfForm(pdf).fields.filter((field) => !field.hidden).map(toWidget);
+  const { fields, listed } = readPdfForm(pdf);
+  const fieldIndex = new Map(listed.flatMap(({ places }) => places.map(({ id }, index) => [id, index] as const)));
+  return fields
+    .filter((field) => !field.hidden)
+    .map((field) => ({ ...toWidget(field), fieldIndex: fieldIndex.get(field.id) }));
 }
 
 function toWidget(field: PdfFormField): FieldWidget {

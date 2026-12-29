@@ -1,4 +1,4 @@
-// Built from document-kit 7faf55a7f814a719d27cf720852e2bd51f972aef. Do not edit: run scripts/refresh-document-kit.mjs.
+// Built from document-kit 2b7e803987e5bba737a06f25d8194469bf243be4. Do not edit: run scripts/refresh-document-kit.mjs.
 import { unzlibSync } from "fflate";
 //#region ../document-kit/src/ream/core/crypto/password-error.ts
 /**
@@ -2459,7 +2459,8 @@ function readPdfForm(pdf, options = {}) {
 	if (file.encryptionUnsupported) throw new Error("This PDF is encrypted in a way that cannot be read.");
 	const pages = [];
 	const fields = [];
-	const listed = listedFields(file);
+	const { listed, order } = listedFields(file);
+	const placed = /* @__PURE__ */ new Map();
 	file.pages().forEach((page, pageIndex) => {
 		const shown = displayOf(page);
 		pages.push({
@@ -2485,6 +2486,7 @@ function readPdfForm(pdf, options = {}) {
 					Math.max(y0, y1)
 				]
 			};
+			placed.set(place, order.get(widget) ?? order.size);
 			const known = listed.get(name);
 			if (known) known.places.push(place);
 			else listed.set(name, {
@@ -2519,15 +2521,21 @@ function readPdfForm(pdf, options = {}) {
 			});
 		}
 	});
+	const rank = (place) => placed.get(place) ?? 0;
+	for (const { places } of listed.values()) places.sort((a, b) => rank(a) - rank(b));
 	return {
 		pages,
 		fields,
 		listed: [...listed.values()]
 	};
 }
-/** The form's own list (§12.7.2), by name: a node with a named kid is a group of fields, any other is a field. */
+/**
+* The form's own list (§12.7.2), by name, and the place of each control in it. A node with a named kid is a group of
+* fields; any other is a field, and its kids are its controls.
+*/
 function listedFields(file) {
 	const listed = /* @__PURE__ */ new Map();
+	const order = /* @__PURE__ */ new Map();
 	const seen = /* @__PURE__ */ new Set();
 	const visit = (entries) => {
 		for (const entry of Array.isArray(entries) ? entries : []) {
@@ -2539,13 +2547,17 @@ function listedFields(file) {
 				visit(kids);
 				continue;
 			}
+			for (const control of [node, ...Array.isArray(kids) ? kids.map((kid) => file.resolve(kid)) : []]) if (control instanceof Map && !order.has(control)) order.set(control, order.size);
 			const listing = listingOf(file, node);
 			if (listing && !listed.has(listing.name)) listed.set(listing.name, listing);
 		}
 	};
 	const form = file.get(file.catalog, "AcroForm");
 	if (form instanceof Map) visit(file.get(form, "Fields"));
-	return listed;
+	return {
+		listed,
+		order
+	};
 }
 var isNamed = (file, node) => node instanceof Map && textOf(file.get(node, "T")) !== void 0;
 function listingOf(file, node) {
