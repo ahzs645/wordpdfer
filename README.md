@@ -47,17 +47,19 @@ resolveValue: (widget) => ({
 })
 ```
 
-The public package exports `pdfToDocx`, `parsePdf`, `buildDocx`, the document
-model builder, and their TypeScript types. The hosted React app consumes the
+The public package exports `pdfToDocx`, `parsePdf`, `buildDocx`,
+`buildDocxDocument` (the same document as
+[document-kit](https://github.com/ahzs645/document-kit)'s block model, not yet
+packed), and their TypeScript types. The hosted React app consumes the
 same library modules.
 
 The idea: Word isn't a fixed-layout format, so converting a form's *content* always risks reflow. Instead this app renders each PDF page to an image, **locks that image as the page background**, and drops an **absolutely-positioned text box over every form field**. The layout physically cannot move, and you can type into every field — in the browser or later in Word.
 
 ## How it works
 
-1. **Read** — [pdf.js](https://mozilla.github.io/pdf.js/) rasterizes each page to a PNG and extracts every widget annotation (name, type, rectangle, checkbox on-states, radio groups).
+1. **Read** — [pdf.js](https://mozilla.github.io/pdf.js/) rasterizes each page to a PNG, and [document-kit](https://github.com/ahzs645/document-kit) reads every field the page shows (name, type, rectangle, checkbox on-states, radio groups).
 2. **Edit** — the page images render in the browser with an HTML input/checkbox laid over each field at its real coordinates. Fill it in.
-3. **Export Word** — [`docx`](https://docx.js.org) builds a `.docx` where:
+3. **Export Word** — document-kit builds a `.docx` where:
    - each PDF page is its own Word **section** (page size = PDF page size, zero margins),
    - the page image floats **behind the text**, pinned to the page origin, full-bleed,
    - every field becomes an absolutely-positioned **text frame** (`w:framePr`, page-anchored) holding your value.
@@ -71,7 +73,7 @@ Coordinates convert as: PDF points → top-left origin via the page viewport →
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # type-check + production bundle in dist/
-npm test         # package-level Word/OOXML tests
+npm test         # reading, Word and filled-PDF tests
 ```
 
 Open the app, click **Try the sample form** (a 2-page, 265-field allergy record) or drop your own PDF, fill it in, and download **Word (.docx)** or **Filled PDF**.
@@ -88,8 +90,8 @@ Open the app, click **Try the sample form** (a 2-page, 265-field allergy record)
 ```
 src/
   lib/
-    pdf.ts       # pdf.js: render pages + extract widgets
-    docx.ts      # docx: sections, background image, positioned text frames
+    pdf.ts       # pdf.js: render pages; document-kit: read the fields
+    docx.ts      # document-kit: page pictures + positioned text frames
     fillPdf.ts   # pdf-lib: fill the original AcroForm (bonus export)
     fields.ts    # group widgets into fields / radio groups
     types.ts     # shared data model
@@ -100,4 +102,8 @@ src/
   App.tsx            # state, toolbar, export handlers
 public/
   sample.pdf         # bundled demo form
+vendor/
+  document-kit/      # built copy of the reader and writer (see its README)
+scripts/
+  refresh-document-kit.mjs  # rebuilds that copy
 ```

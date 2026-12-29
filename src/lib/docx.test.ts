@@ -64,4 +64,40 @@ describe("buildDocx", () => {
     expect(xml).toContain("&lt;&lt;es_&gt;&gt;");
     expect(xml).toMatch(/cs_\{fields\.approved==true\}[^<]*<\/w:t><\/w:r><w:r[^>]*>.*?<w:t[^>]*>X<\/w:t>/s);
   });
+
+  it("sets each answer in a frame at its field, ticks boxes, and names the file", async () => {
+    const parsed = fixture();
+    const blob = await buildDocx(parsed, { "0:0": "Made up", "0:1": true });
+    expect(blob.type).toBe("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+    const xml = await zip.file("word/document.xml")!.async("string");
+    // 72 pt from the left and top, and 1.1 pt in from the field's sides.
+    expect(xml).toMatch(/<w:framePr [^>]*w:x="1462"/);
+    expect(xml).toMatch(/<w:framePr [^>]*w:y="1440"/);
+    expect(xml).toMatch(/>Made up<.*>X</s);
+    const core = await zip.file("docProps/core.xml")!.async("string");
+    expect(core).toContain("<dc:creator>WordPDFer</dc:creator>");
+    expect(core).toContain("<dc:title>source</dc:title>");
+  });
+
+  it("takes run sizes in half-points, and leaves a text field given a boolean empty", async () => {
+    const big = await buildDocx(fixture(), { "0:0": { runs: [{ text: "Tag", size: 30 }] }, "0:1": false });
+    const xml = async (blob: Blob) =>
+      (await JSZip.loadAsync(await blob.arrayBuffer())).file("word/document.xml")!.async("string");
+    expect(await xml(big)).toContain('<w:sz w:val="30"/>');
+    const empty = await xml(await buildDocx(fixture(), { "0:0": true }));
+    expect(empty).toContain("<w:framePr");
+    expect(empty).not.toContain("<w:t");
+  });
+
+  it("places widgets by their page's index when only some pages are given", async () => {
+    const parsed = fixture();
+    parsed.pages[0].index = 3;
+    for (const widget of parsed.widgets) widget.page = 3;
+    parsed.widgets.push({ ...parsed.widgets[0], id: "0:9", page: 0 });
+    const zip = await JSZip.loadAsync(await (await buildDocx(parsed, { "0:0": "Here", "0:9": "Elsewhere" })).arrayBuffer());
+    const xml = await zip.file("word/document.xml")!.async("string");
+    expect(xml).toContain("Here");
+    expect(xml).not.toContain("Elsewhere");
+  });
 });

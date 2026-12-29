@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/ahzs645/document-kit",
+  "revision": "3c57b6ca57eb28d18d062de4aa57d3650cd945b3",
+  "files": {
+    "LICENSE": "0510f0e3ff85ca5581991e05c8c65ae2fc054217f301900679620929db9aa11e",
+    "NOTICE-REAMKIT.md": "d3744f44eea2b38f7f63ebd8587ac705aa329cf6fe111cf1043f16b063dbd14d",
+    "index.d.mts": "8d43f7774f5d066eabb8560443eff9e95cf15be58a1c7d8733bb57ace4ba6c98",
+    "index.mjs": "b72df64993e58b5876e7931f81d2c3d4db738d7dc708f3d7075dc37a8bb6ee10",
+    "types/model/types.d.ts": "3c071472e7d2b4021798816336d1f3489cccd2526f70faebe48b2c9177132936",
+    "types/pdf-form/document.d.ts": "4270e451ef2bf9d7f6bbc2b27eca3083144261045c1aaeb4ab9c7b0fad3f794f",
+    "types/pdf-form/index.d.ts": "9ea3cd6a821d5d268aa832f80652d10080cf4acffdb4fac1f8ce349f34b142e2",
+    "types/pdf-form/read.d.ts": "103f1c01cb52e5982945af037727549cc659ca780f37a12b59518dc6b0e6ab52"
+  }
+}

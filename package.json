@@ -1,6 +1,6 @@
 {
   "name": "wordpdfer",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "Turn a fillable PDF (AcroForm) into a fill-in-Word document that keeps the exact form layout.",
   "main": "src/index.ts",
@@ -10,17 +10,21 @@
   },
   "files": [
     "src/index.ts",
-    "src/lib"
+    "src/lib",
+    "vendor/document-kit"
   ],
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "refresh:document-kit": "node scripts/refresh-document-kit.mjs"
   },
   "dependencies": {
-    "docx": "^9.7.2",
+    "docx": "^9.15.4",
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.3",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "6.3.289"
   },
