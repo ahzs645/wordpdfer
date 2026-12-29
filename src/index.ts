@@ -1,5 +1,5 @@
-export { buildDocx, buildDocxDocument, dataUrlToUint8 } from "./lib/docx";
-export type { DocxOptions } from "./lib/docx";
+export { buildDocx, buildDocxDocument, checkAnswers, dataUrlToUint8 } from "./lib/docx";
+export type { AnswerIssue, DocxOptions } from "./lib/docx";
 export { pdfToDocx } from "./lib/convert";
 export type { PdfToDocxOptions, PdfToDocxResult } from "./lib/convert";
 export { parsePdf } from "./lib/pdf";

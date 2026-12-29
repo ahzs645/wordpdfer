@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/ahzs645/document-kit",
+  "revision": "2b7e803987e5bba737a06f25d8194469bf243be4",
+  "files": {
+    "LICENSE": "0510f0e3ff85ca5581991e05c8c65ae2fc054217f301900679620929db9aa11e",
+    "NOTICE-REAMKIT.md": "d3744f44eea2b38f7f63ebd8587ac705aa329cf6fe111cf1043f16b063dbd14d",
+    "form.d.mts": "9cd12fc40c1ca4ce3ec87d477e586ba7d3f0d5d6e72beb8fdc9785afcee1a083",
+    "form.mjs": "957c5e2233e57a43c651c264a337c354edf6791a3ea6888a1bbe09eeb76fbbfa",
+    "index.d.mts": "a66b1b68a2c0ef82fef3791ce439b828500ed0be85eae979ccb5d38605ec1321",
+    "index.mjs": "e6022cb48511dae15330e075ac40ff38a73f66838651f9e64d35158e985366af",
+    "shared.mjs": "f1289c1d6d072dee21589021ddd0394d8946053367a15eb8cef7e0e8487d195b",
+    "types/model/types.d.ts": "3c071472e7d2b4021798816336d1f3489cccd2526f70faebe48b2c9177132936",
+    "types/pdf-form/document.d.ts": "036ddf6e73479ce000260fff90d67fbcc20ea149fe76bd619375131e48dcc08c",
+    "types/pdf-form/index.d.ts": "88cb32f243f6799990b9001b3cf99ceadc1841f8a8134ac730463c644510c991",
+    "types/pdf-form/read.d.ts": "73173955beae050a3c5c9e71f85475f8c984043fc1f13d5861e6be6351dd64bb"
+  }
+}

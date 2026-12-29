@@ -18,6 +18,11 @@ export interface FieldWidget {
   page: number;
   /** AcroForm field name (shared across widgets of the same field / radio group). */
   name: string;
+  /**
+   * Its place among its field's controls, from 0, as the field lists them. That
+   * need not be the order on the page. Absent on widgets that are not read from a PDF.
+   */
+  fieldIndex?: number;
   kind: FieldKind;
   rect: Rect;
   readOnly: boolean;

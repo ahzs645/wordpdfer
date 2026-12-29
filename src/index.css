@@ -199,6 +199,31 @@ body {
   color: #1e40af;
   border-bottom: 1px solid #bfdbfe;
 }
+.banner-warn {
+  display: block;
+  background: #fffbeb;
+  color: #78350f;
+  border-bottom: 1px solid #fde68a;
+}
+.banner-warn summary {
+  cursor: pointer;
+}
+.issue-list {
+  max-height: 30vh;
+  margin: 8px 0 0;
+  padding-left: 20px;
+  overflow: auto;
+}
+.issue-list button {
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .banner-close {
   margin-left: auto;
   border: none;
