@@ -1,6 +1,6 @@
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
-import { buildDocx } from "./docx";
+import { buildDocx, checkAnswers } from "./docx";
 import type { ParsedPdf } from "./types";
 
 const ONE_PIXEL_PNG =
@@ -99,5 +99,27 @@ describe("buildDocx", () => {
     const xml = await zip.file("word/document.xml")!.async("string");
     expect(xml).toContain("Here");
     expect(xml).not.toContain("Elsewhere");
+  });
+});
+
+describe("checkAnswers", () => {
+  const long = "A made-up answer that goes on. ".repeat(4);
+
+  it("names a one-line answer that would be cut off, and one with too many characters", () => {
+    const form = fixture();
+    form.widgets.push({ id: "0:2", page: 0, name: "code", kind: "text", rect: { x: 72, y: 140, w: 200, h: 20 }, readOnly: false, maxLen: 4 });
+    expect(checkAnswers(form, { "0:0": "Short", "0:1": true, "0:2": "1234" })).toEqual([]);
+    expect(checkAnswers(form, { "0:0": long, "0:2": "12345" }).map((issue) => [issue.kind, issue.name])).toEqual([
+      ["overflow", "notes"],
+      ["tooLong", "code"],
+    ]);
+  });
+
+  it("lets a box of several lines hold what fits on them, and leaves template tags alone", () => {
+    const form = fixture();
+    form.widgets[0] = { ...form.widgets[0], multiline: true, rect: { x: 72, y: 72, w: 240, h: 80 } };
+    expect(checkAnswers(form, { "0:0": long })).toEqual([]);
+    expect(checkAnswers(form, { "0:0": long.repeat(8) })).toHaveLength(1);
+    expect(checkAnswers(fixture(), { "0:0": { runs: [{ text: `<<${long}>>` }] } })).toEqual([]);
   });
 });

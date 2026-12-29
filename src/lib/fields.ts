@@ -34,3 +34,6 @@ export function widgetGroupIndex(groups: FieldGroup[]): Map<string, FieldGroup> 
   for (const g of groups) for (const w of g.widgets) idx.set(w.id, g);
   return idx;
 }
+
+/** The page element that holds a field, by the field's id. */
+export const fieldElementId = (id: string): string => `field-${id}`;

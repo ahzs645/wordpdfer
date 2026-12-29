@@ -1,4 +1,5 @@
 import { memo, type CSSProperties } from "react";
+import { fieldElementId } from "../lib/fields";
 import type { FieldWidget } from "../lib/types";
 
 interface Props {
@@ -53,6 +54,7 @@ export const FieldControl = memo(function FieldControl({
   if (w.kind === "dropdown") {
     return (
       <select
+        id={fieldElementId(w.id)}
         style={{ ...box, fontSize: fontPx(w, pxPerPt) }}
         className={`${cls} field--select`}
         title={w.name}
@@ -70,6 +72,7 @@ export const FieldControl = memo(function FieldControl({
   }
 
   const shared = {
+    id: fieldElementId(w.id),
     className: cls,
     title: w.name,
     style: { ...box, fontSize: fontPx(w, pxPerPt), textAlign: w.align },

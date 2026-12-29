@@ -40,6 +40,13 @@ export interface PdfFormDocument {
     /** Empty when every answer is in the document and fits. */
     issues: PdfFormIssue[];
 }
+/** What the Word document needs of a form: its pages and its fields. */
+export type PdfFormLayout = Pick<PdfForm, 'pages' | 'fields'>;
+/**
+ * Find the answers that would not be in the Word document as given, or not be readable there, without making it: to warn
+ * while a form is being filled in. {@link pdfFormDocument} finds the same ones.
+ */
+export declare function pdfFormIssues(form: PdfFormLayout, answers: Readonly<Record<string, PdfFormAnswer | null | undefined>>, options?: Pick<PdfFormDocumentOptions, 'font'>): PdfFormIssue[];
 /**
  * Build the Word overlay of a PDF form.
  *
@@ -48,4 +55,4 @@ export interface PdfFormDocument {
  *                 page white. Draw them without the form's own answers, or those print under the ones given here.
  * @param answers  By field id. A field without one gets an empty frame to type in; an unticked box gets none.
  */
-export declare function pdfFormDocument(form: PdfForm, pictures: readonly (ImageData | null)[], answers?: Readonly<Record<string, PdfFormAnswer | null | undefined>>, options?: PdfFormDocumentOptions): PdfFormDocument;
+export declare function pdfFormDocument(form: PdfFormLayout, pictures: readonly (ImageData | null)[], answers?: Readonly<Record<string, PdfFormAnswer | null | undefined>>, options?: PdfFormDocumentOptions): PdfFormDocument;

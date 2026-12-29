@@ -1,7 +1,8 @@
 # Vendored Document Kit
 
 The PDF form reader and Word writer that WordPDFer is built on, copied from
-[document-kit](https://github.com/ahzs645/document-kit) as one browser module. Checking the built copy in means that
+[document-kit](https://github.com/ahzs645/document-kit) as browser modules: `form.mjs` reads a form and lays out its Word document, and
+`index.mjs` adds the Word writer. Checking the built copy in means that
 neither WordPDFer nor an application that takes it as a submodule has to build Document Kit.
 
 `provenance.json` records the Document Kit revision and the SHA-256 of each file; `npm test` checks them. Do not edit

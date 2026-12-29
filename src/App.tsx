@@ -7,8 +7,8 @@ import {
   type DragEvent,
 } from "react";
 import { PageView } from "./components/PageView";
-import { buildDocx } from "./lib/docx";
-import { groupWidgets, widgetGroupIndex, type FieldGroup } from "./lib/fields";
+import { buildDocx, checkAnswers } from "./lib/docx";
+import { fieldElementId, groupWidgets, widgetGroupIndex, type FieldGroup } from "./lib/fields";
 import { fillPdf } from "./lib/fillPdf";
 import { parsePdf } from "./lib/pdf";
 import workerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
@@ -50,6 +50,9 @@ export default function App() {
     }
     return map;
   }, [parsed]);
+
+  // The same measure as the Word document's, so a long answer is known before it is cut off there.
+  const issues = useMemo(() => (parsed ? checkAnswers(parsed, values) : []), [parsed, values]);
 
   const fieldCount = parsed?.widgets.length ?? 0;
   const pxPerPt = BASE_PX_PER_PT * zoom;
@@ -289,6 +292,25 @@ export default function App() {
             ✕
           </button>
         </div>
+      )}
+
+      {issues.length > 0 && (
+        <details className="banner banner-warn">
+          <summary>
+            <span role="status">
+              {issues.length === 1 ? "1 answer may not fit" : `${issues.length} answers may not fit`}
+            </span>
+          </summary>
+          <ul className="issue-list">
+            {issues.map((issue) => (
+              <li key={`${issue.id} ${issue.kind}`}>
+                <button onClick={() => document.getElementById(fieldElementId(issue.id))?.focus()}>
+                  {issue.message}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
 
       {busy && status && (

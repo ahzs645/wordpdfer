@@ -3,10 +3,12 @@
 // field, so nothing can reflow and the values print exactly where the fields are.
 import {
   pdfFormDocument,
+  pdfFormIssues,
   writeDocx,
   type Document,
   type PdfFormAnswer,
   type PdfFormField,
+  type PdfFormIssue,
 } from "../../vendor/document-kit/index.mjs";
 import type { DocxOverlayValue, DocxOverlayValues, FieldWidget, ParsedPdf } from "./types";
 
@@ -19,6 +21,10 @@ export interface DocxOptions {
   checkGlyph?: string;
 }
 
+/** An answer that may not be readable where it goes: longer than its box, or than its field takes. */
+export type AnswerIssue = PdfFormIssue;
+
+const FIELD_FONT = "Arial";
 const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 /** Assemble the document as document-kit's block model (no packing). */
@@ -27,23 +33,12 @@ export function buildDocxDocument(
   values: DocxOverlayValues,
   options: DocxOptions = {},
 ): Document {
-  // Widgets name their page by its index, which need not be its place in the list.
-  const place = new Map(parsed.pages.map((page, i) => [page.index, i]));
-  const fields: PdfFormField[] = [];
-  const answers: Record<string, PdfFormAnswer> = {};
-  for (const widget of parsed.widgets) {
-    const page = place.get(widget.page);
-    if (page === undefined) continue;
-    fields.push(toField(widget, page));
-    const answer = toAnswer(widget, values[widget.id]);
-    if (answer !== undefined) answers[widget.id] = answer;
-  }
-
+  const { form, answers } = toForm(parsed, values);
   const { document } = pdfFormDocument(
-    { pages: parsed.pages.map((page) => ({ width: page.widthPt, height: page.heightPt })), fields },
+    form,
     parsed.pages.map((page) => ({ bytes: dataUrlToUint8(page.pngDataUrl) })),
     answers,
-    { font: options.fieldFont ?? "Arial", outline: options.outlineFields ?? false, tick: options.checkGlyph ?? "X" },
+    { font: options.fieldFont ?? FIELD_FONT, outline: options.outlineFields ?? false, tick: options.checkGlyph ?? "X" },
   );
   return {
     ...document,
@@ -63,6 +58,36 @@ export async function buildDocx(
   return new Blob([bytes], { type: DOCX_TYPE });
 }
 
+/**
+ * Find the answers that do not fit where they go, so that a person can be told before the file is used: a cut-off
+ * answer looks like a complete one. Measured with standard font widths, so one that only just fits can be named too.
+ * Rich content is not measured, since a template's tags are not the text that will stand there.
+ */
+export function checkAnswers(
+  parsed: Pick<ParsedPdf, "pages" | "widgets">,
+  values: DocxOverlayValues,
+  options: Pick<DocxOptions, "fieldFont"> = {},
+): AnswerIssue[] {
+  const { form, answers } = toForm(parsed, values);
+  return pdfFormIssues(form, answers, { font: options.fieldFont ?? FIELD_FONT });
+}
+
+function toForm(parsed: Pick<ParsedPdf, "pages" | "widgets">, values: DocxOverlayValues) {
+  // Widgets name their page by its index, which need not be its place in the list.
+  const place = new Map(parsed.pages.map((page, i) => [page.index, i]));
+  const fields: PdfFormField[] = [];
+  const answers: Record<string, PdfFormAnswer> = {};
+  for (const widget of parsed.widgets) {
+    const page = place.get(widget.page);
+    if (page === undefined) continue;
+    fields.push(toField(widget, page));
+    const answer = toAnswer(widget, values[widget.id]);
+    if (answer !== undefined) answers[widget.id] = answer;
+  }
+  const pages = parsed.pages.map((page) => ({ width: page.widthPt, height: page.heightPt }));
+  return { form: { pages, fields }, answers };
+}
+
 function toField(widget: FieldWidget, page: number): PdfFormField {
   const { x, y, w, h } = widget.rect;
   return {
@@ -79,6 +104,7 @@ function toField(widget: FieldWidget, page: number): PdfFormField {
     hidden: false,
     multiline: widget.multiline ?? false,
     align: widget.align ?? "left",
+    ...(widget.maxLen ? { maxLength: widget.maxLen } : {}),
   };
 }
 

@@ -1,14 +1,17 @@
 {
   "repository": "https://github.com/ahzs645/document-kit",
-  "revision": "3c57b6ca57eb28d18d062de4aa57d3650cd945b3",
+  "revision": "7faf55a7f814a719d27cf720852e2bd51f972aef",
   "files": {
     "LICENSE": "0510f0e3ff85ca5581991e05c8c65ae2fc054217f301900679620929db9aa11e",
     "NOTICE-REAMKIT.md": "d3744f44eea2b38f7f63ebd8587ac705aa329cf6fe111cf1043f16b063dbd14d",
-    "index.d.mts": "8d43f7774f5d066eabb8560443eff9e95cf15be58a1c7d8733bb57ace4ba6c98",
-    "index.mjs": "b72df64993e58b5876e7931f81d2c3d4db738d7dc708f3d7075dc37a8bb6ee10",
+    "form.d.mts": "9cd12fc40c1ca4ce3ec87d477e586ba7d3f0d5d6e72beb8fdc9785afcee1a083",
+    "form.mjs": "5f394d33b2b1f0eed2bd566d1e887c58df276e0c69991e53873995a6af64b7c9",
+    "index.d.mts": "a66b1b68a2c0ef82fef3791ce439b828500ed0be85eae979ccb5d38605ec1321",
+    "index.mjs": "d00cc4496782113f583be0b8ac1295f3aa95187e5f3e141af25eeb45d0cafde4",
+    "shared.mjs": "e2825a69791412b9dd007c8a786c5e771843cfc4cc18dd1263b1e1ed91dda98d",
     "types/model/types.d.ts": "3c071472e7d2b4021798816336d1f3489cccd2526f70faebe48b2c9177132936",
-    "types/pdf-form/document.d.ts": "4270e451ef2bf9d7f6bbc2b27eca3083144261045c1aaeb4ab9c7b0fad3f794f",
-    "types/pdf-form/index.d.ts": "9ea3cd6a821d5d268aa832f80652d10080cf4acffdb4fac1f8ce349f34b142e2",
-    "types/pdf-form/read.d.ts": "103f1c01cb52e5982945af037727549cc659ca780f37a12b59518dc6b0e6ab52"
+    "types/pdf-form/document.d.ts": "036ddf6e73479ce000260fff90d67fbcc20ea149fe76bd619375131e48dcc08c",
+    "types/pdf-form/index.d.ts": "88cb32f243f6799990b9001b3cf99ceadc1841f8a8134ac730463c644510c991",
+    "types/pdf-form/read.d.ts": "1d744b2472832fab46ee404a4c135f164792dac0152430f4ca287949d5b5cf0a"
   }
 }

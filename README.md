@@ -47,7 +47,14 @@ resolveValue: (widget) => ({
 })
 ```
 
-The public package exports `pdfToDocx`, `parsePdf`, `buildDocx`,
+An answer longer than its box is cut off, and then looks like a complete one.
+`checkAnswers(parsed, values)` lists those, with a message for each, so an
+application can say so first. The app shows the list above the form.
+
+`wordpdfer/pdf-form` exports document-kit's `readPdfForm` alone, for reading a
+form's fields without drawing its pages. It needs no worker.
+
+The public package exports `pdfToDocx`, `parsePdf`, `buildDocx`, `checkAnswers`,
 `buildDocxDocument` (the same document as
 [document-kit](https://github.com/ahzs645/document-kit)'s block model, not yet
 packed), and their TypeScript types. The hosted React app consumes the
